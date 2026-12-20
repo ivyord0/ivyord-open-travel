@@ -3,7 +3,7 @@ import {translations} from './i18n.mjs';
 import {newTrip,validateTrip,searchDestinations,budget,buildItinerary,isDate,dateAt} from './planner.mjs';
 const $=id=>document.getElementById(id);
 const storageKey='ivyord-open-travel-v1';
-let trip=newTrip(),visible=10,storageAvailable=true,offlineState='offlinePreparing';
+let trip=newTrip(),visible=10,storageAvailable=true,offlineState='offlinePreparing',lastOnline;
 try{const saved=localStorage.getItem(storageKey);if(saved)trip=validateTrip(JSON.parse(saved))}catch{storageAvailable=false}
 const tr=key=>translations[trip.language][key]??key;
 const counted=(n,singular,plural)=>`${n} ${tr(n===1?singular:plural)}`;
@@ -26,7 +26,7 @@ function applyTranslations(){
   $('progressBar').setAttribute('aria-label',tr('checklist'));
   $('destinationList').setAttribute('aria-label',tr('destinationList'));
 }
-function updateNetwork(){const online=navigator.onLine;$('network').textContent=tr(online?'online':'offline');$('network').classList.toggle('is-offline',!online);$('offlineStatus').textContent=tr(offlineState)}
+function updateNetwork(){const online=navigator.onLine;lastOnline=online;$('network').textContent=tr(online?'online':'offline');$('network').classList.toggle('is-offline',!online);$('offlineStatus').textContent=tr(offlineState)}
 function renderDestinations(){
   const found=searchDestinations($('query').value,$('region').value);
   $('results').textContent=counted(found.length,'oneDestination','results');$('destinationList').replaceChildren();$('more').hidden=found.length<=visible;
@@ -94,6 +94,10 @@ $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{if(f.si
 $('reset').onclick=()=>{if(confirm(tr('resetConfirm'))){trip={...newTrip(),language:trip.language,theme:trip.theme};$('query').value='';$('region').value='all';visible=10;save();renderAll()}};
 $('print').onclick=()=>window.print();
 window.addEventListener('online',updateNetwork);window.addEventListener('offline',updateNetwork);
+// Some browsers miss connectivity events while a tab is suspended or returning online.
+window.addEventListener('focus',updateNetwork);window.addEventListener('pageshow',updateNetwork);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateNetwork()});
+setInterval(()=>{if(navigator.onLine!==lastOnline)updateNetwork()},2000);
 save();renderAll();
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:') {
   const refreshOffline=()=>{offlineState=navigator.serviceWorker.controller?'offlineReady':'offlinePreparing';updateNetwork()};
