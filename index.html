@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172125">
+  <meta name="description" content="ivyord Open Travel — privacy-first, multilingual, open-source travel planner.">
+  <meta name="color-scheme" content="light dark">
+  <title>ivyord Open Travel</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#main" aria-label="ivyord Open Travel"><span class="brand-mark">i.</span><span>ivyord <span class="brand-light">Open Travel</span></span></a>
+      <nav id="navigation" aria-label="Navigation"><a href="#explore" data-t="navExplore"></a><a href="#planner" data-t="navPlan"></a><a href="#budget" data-t="navBudget"></a><a href="#checklist" data-t="navChecklist"></a></nav>
+      <div class="preferences">
+        <label for="language" class="sr-only" data-t="language"></label><select id="language"><option value="bg">Български</option><option value="en">English</option><option value="de">Deutsch</option></select>
+        <label for="theme" class="sr-only" data-t="theme"></label><select id="theme"><option value="system" data-t="system"></option><option value="light" data-t="light"></option><option value="dark" data-t="dark"></option></select>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="container">
+    <noscript><p>Активирай JavaScript / Enable JavaScript.</p></noscript>
+    <section class="hero">
+      <div class="hero-copy"><h1 data-t="heroTitle"></h1><p data-t="heroSub"></p><a class="button gold" href="#explore" data-t="explore"></a></div>
+      <div class="hero-summary"><div class="hero-summary-label"><span data-t="destination"></span><span class="online" id="network" role="status"></span></div><strong id="heroDestination"></strong><p id="heroDates"></p><div class="hero-metrics"><div><span data-t="total"></span><b id="heroTotal"></b></div><div><span data-t="navChecklist"></span><b id="heroCheck"></b></div></div></div>
+    </section>
+    <div class="workspace">
+      <section id="explore" class="panel explore">
+        <div class="section-head"><h2 data-t="explore"></h2><span class="muted" id="results" aria-live="polite"></span></div>
+        <div class="filters"><label><span class="sr-only" data-t="search"></span><input id="query" type="search" data-placeholder="search" autocomplete="off"></label><label><span class="sr-only" data-t="region"></span><select id="region"><option value="all" data-t="all"></option><option value="europe" data-t="europe"></option><option value="asia" data-t="asia"></option><option value="africa" data-t="africa"></option><option value="americas" data-t="americas"></option><option value="oceania" data-t="oceania"></option></select></label></div>
+        <div id="destinationList" class="destination-list" role="list"></div>
+        <button id="more" class="button subtle" data-t="limit" type="button"></button>
+      </section>
+      <div class="main-content">
+        <section id="planner" class="panel">
+          <div class="section-head"><div><h2 data-t="planner"></h2><p class="muted" data-t="plannerSub"></p></div><a id="cityMap" href="https://www.openstreetmap.org/" class="button subtle" target="_blank" rel="noopener noreferrer" data-t="map"></a></div>
+          <div class="trip-title"><span id="cityCountry" class="eyebrow"></span><h3 id="cityName"></h3></div>
+          <div class="fields trip-fields">
+            <label><span data-t="start"></span><input id="start" type="date" min="1900-01-01" max="2200-12-31" required></label>
+            <label><span data-t="days"></span><input id="days" type="number" min="1" max="30" step="1" required></label>
+            <label><span data-t="people"></span><input id="people" type="number" min="1" max="20" step="1" required></label>
+          </div>
+          <div class="quick"><span data-t="quick"></span><div id="durations" class="pills" role="group" aria-label="Duration"></div></div>
+          <div class="itinerary-head"><h3 data-t="itinerary"></h3><span id="tripProgress" class="muted"></span></div>
+          <p class="muted small" data-t="itineraryHint"></p>
+          <div id="itinerary" class="itinerary"></div>
+        </section>
+        <section class="panel" id="budget">
+          <div class="section-head"><div><h2 data-t="budget"></h2><p class="muted" data-t="budgetHint"></p></div></div>
+          <div class="budget-grid"><div class="fields budget-fields">
+            <label><span data-t="stay"></span><input id="stay" type="number" min="0" max="100000" step="0.01"></label>
+            <label><span data-t="foodCost"></span><input id="food" type="number" min="0" max="100000" step="0.01"></label>
+            <label><span data-t="activities"></span><input id="activities" type="number" min="0" max="100000" step="0.01"></label>
+            <label><span data-t="localTransport"></span><input id="localTransport" type="number" min="0" max="100000" step="0.01"></label>
+            <label><span data-t="travel"></span><input id="travel" type="number" min="0" max="100000" step="0.01"></label>
+          </div><div class="budget-summary"><span data-t="total"></span><strong id="total" aria-live="polite"></strong><p><span data-t="perPerson"></span>: <b id="perPerson"></b></p><h3 data-t="breakdown"></h3><div id="breakdown"></div></div></div>
+        </section>
+        <section id="checklist" class="panel">
+          <div class="section-head"><div><h2 data-t="checklist"></h2><p class="muted" data-t="checklistHint"></p></div><strong id="checkProgress"></strong></div>
+          <progress id="progressBar" value="0" max="7" aria-label="Checklist progress"></progress>
+          <div id="checks" class="checks"></div>
+        </section>
+        <section class="panel booking"><div><h2 data-t="book"></h2><p class="muted" data-t="bookHint"></p></div><a class="button gold" href="https://ivyord.com/" target="_blank" rel="noopener noreferrer" data-t="bookAction"></a></section>
+        <section class="panel file-panel">
+          <p class="muted" data-t="privacy"></p>
+          <div class="actions"><button type="button" class="button gold" id="export" data-t="export"></button><button type="button" class="button subtle" id="import" data-t="import"></button><input id="file" type="file" accept=".json,application/json" hidden><button type="button" class="button subtle" id="print" data-t="print"></button><button type="button" class="button subtle" id="reset" data-t="reset"></button></div><p id="status" class="small" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="container"><span>ivyord Open Travel v1.0.0 · <span data-t="footer"></span></span><a href="https://github.com/ivyord0/ivyord-open-travel" target="_blank" rel="noopener noreferrer" data-t="sources"></a></footer>
+</body>
+</html>

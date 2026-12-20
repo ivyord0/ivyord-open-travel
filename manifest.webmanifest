@@ -1,0 +1,11 @@
+{
+  "name":"ivyord Open Travel",
+  "short_name":"ivyord Travel",
+  "description":"Open-source multilingual travel planner",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "theme_color":"#172125",
+  "background_color":"#172125",
+  "icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}
