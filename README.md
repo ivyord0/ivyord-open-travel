@@ -65,4 +65,4 @@ BROWSER=firefox npm run test:browser
 BROWSER=webkit npm run test:browser
 ```
 
-Check the actual workflow outcomes before treating the browser checks as passed. Real-device Safari/iOS, screen-reader use, visual review and install UX remain manual checks; emulated viewport sizes do not substitute for physical devices. Maps, booking links and a first-ever visit without cached files require internet.
+Check the actual workflow outcomes before treating the browser checks as passed. Linux WebKit tests the cached shell with an unavailable origin, plus the offline/online indicator separately, because Playwright's offline emulation caused an internal error on WebKit reload. Chromium and Firefox also emulate an offline browser during navigation. Real-device Safari/iOS, screen-reader use, visual review and install UX remain manual checks; emulated viewport sizes do not substitute for physical devices. Maps, booking links and a first-ever visit without cached files require internet.
