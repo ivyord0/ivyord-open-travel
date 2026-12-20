@@ -1,6 +1,6 @@
-# Browser acceptance checklist (pending real-browser execution)
+# Browser acceptance checklist
 
-Serve the app over localhost or HTTPS. Run on a current Chromium, Firefox and Safari (iOS and desktop where available).
+Serve the app over localhost or HTTPS. The automated test covers emulated dimensions and offline planning in Chromium, Firefox and WebKit; see actual Actions results. Complete the remaining manual checks on physical devices, including Safari on iOS, Android, and assistive technology.
 
 - [ ] Visit first time: default Varna, three days, an editable illustrative EUR budget, Bulgarian UI.
 - [ ] Search Paris, select it; region filtering and no-results states work.
@@ -11,6 +11,6 @@ Serve the app over localhost or HTTPS. Run on a current Chromium, Firefox and Sa
 - [ ] Tick checklist items; reload, verify all local data persists.
 - [ ] Export JSON; reset; import; confirm equivalent trip and notes. Try malformed JSON and an oversized file.
 - [ ] Try system, light and dark themes; inspect contrast and keyboard focus.
-- [ ] After service worker installs, go offline and reload; all planning features work. Online links may not work.
+- [ ] Wait for the offline-ready message, go offline and reload; all planning features work. Maps, external booking links and a first-ever visit require internet. Test restoring connectivity.
 - [ ] Print a long itinerary including multiline notes; inspect page breaks.
 - [ ] Navigate all controls with keyboard and a screen reader. Verify labels, focus, announcements and reading order.
