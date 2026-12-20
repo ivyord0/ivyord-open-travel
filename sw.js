@@ -1,12 +1,30 @@
-const CACHE='ivyord-open-travel-v1.0.0';
-const FILES=['./','./index.html','./styles.css','./app.mjs','./data.mjs','./planner.mjs','./i18n.mjs','./manifest.webmanifest','./icon.png'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ivyord-open-travel-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+// A versioned, complete app shell: HTML and its dependencies are served together.
+const CACHE='ivyord-open-travel-v1.0.1';
+const PREFIX='ivyord-open-travel-';
+const scope=new URL(self.registration.scope);
+const FILES=['./index.html','./styles.css','./app.mjs','./data.mjs','./planner.mjs','./i18n.mjs','./manifest.webmanifest','./icon.png'];
+const assets=new Set(FILES.map(file=>new URL(file,scope).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  try { await cache.addAll(FILES.map(file=>new Request(new URL(file,scope),{cache:'reload'}))); }
+  catch(error) { await caches.delete(CACHE); throw error; }
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
+  await self.clients.claim();
+})()));
 self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
+  if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
-  const scope=new URL(self.registration.scope);
-  if(!url.pathname.startsWith(scope.pathname))return;
-  if(event.request.mode==='navigate'){event.respondWith(fetch(event.request).catch(()=>caches.match('./index.html')));return}
-  if(FILES.some(file=>new URL(file,scope).href===url.href))event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request)));
+  if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
+  const entry=new URL('./index.html',scope);
+  const navigation=event.request.mode==='navigate'&&(url.pathname===scope.pathname||url.pathname===entry.pathname);
+  url.search='';url.hash='';
+  if(!navigation&&!assets.has(url.href))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const cached=await cache.match(navigation?entry.href:url.href);
+    return cached||fetch(event.request);
+  })());
 });

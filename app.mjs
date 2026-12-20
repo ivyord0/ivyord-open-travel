@@ -3,9 +3,10 @@ import {translations} from './i18n.mjs';
 import {newTrip,validateTrip,searchDestinations,budget,buildItinerary,isDate,dateAt} from './planner.mjs';
 const $=id=>document.getElementById(id);
 const storageKey='ivyord-open-travel-v1';
-let trip=newTrip(),visible=10,storageAvailable=true;
+let trip=newTrip(),visible=10,storageAvailable=true,offlineState='offlinePreparing',lastOnline;
 try{const saved=localStorage.getItem(storageKey);if(saved)trip=validateTrip(JSON.parse(saved))}catch{storageAvailable=false}
 const tr=key=>translations[trip.language][key]??key;
+const counted=(n,singular,plural)=>`${n} ${tr(n===1?singular:plural)}`;
 const locale=()=>({bg:'bg-BG',de:'de-DE',en:'en-GB'})[trip.language];
 const money=amount=>new Intl.NumberFormat(locale(),{style:'currency',currency:'EUR'}).format(amount);
 const formatted=date=>new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
@@ -25,10 +26,10 @@ function applyTranslations(){
   $('progressBar').setAttribute('aria-label',tr('checklist'));
   $('destinationList').setAttribute('aria-label',tr('destinationList'));
 }
-function updateNetwork(){const online=navigator.onLine;$('network').textContent=tr(online?'online':'offline');$('network').classList.toggle('is-offline',!online)}
+function updateNetwork(){const online=navigator.onLine;lastOnline=online;$('network').textContent=tr(online?'online':'offline');$('network').classList.toggle('is-offline',!online);$('offlineStatus').textContent=tr(offlineState)}
 function renderDestinations(){
   const found=searchDestinations($('query').value,$('region').value);
-  $('results').textContent=found.length+' '+tr('results');$('destinationList').replaceChildren();$('more').hidden=found.length<=visible;
+  $('results').textContent=counted(found.length,'oneDestination','results');$('destinationList').replaceChildren();$('more').hidden=found.length<=visible;
   if(!found.length){$('destinationList').append(make('p','muted small',tr('noResults')));return}
   for(const d of found.slice(0,visible)){
     const card=make('div','destination-card'+(d.id===trip.destination?' active':''));card.setAttribute('role','listitem');
@@ -47,7 +48,7 @@ function renderTrip(){
   $('cityMap').href=mapUrl(d.name.en+', '+d.country.en);
   for(const key of ['start','days','people','stay','food','activities','localTransport','travel'])$(key).value=trip[key];
   $('durations').replaceChildren();
-  for(const n of [1,3,7,14,30]){const btn=make('button','pill',n+' '+tr('daysLabel'));btn.type='button';btn.setAttribute('aria-pressed',String(trip.days===n));btn.onclick=()=>{trip.days=n;trip=validateTrip(trip);save(true);renderAll();const current=[...$('durations').children].find(x=>x.textContent===btn.textContent);current?.focus()};$('durations').append(btn)}
+  for(const n of [1,3,7,14,30]){const btn=make('button','pill',counted(n,'oneDay','daysLabel'));btn.type='button';btn.setAttribute('aria-pressed',String(trip.days===n));btn.onclick=()=>{trip.days=n;trip=validateTrip(trip);save(true);renderAll();const current=[...$('durations').children].find(x=>x.textContent===btn.textContent);current?.focus()};$('durations').append(btn)}
   renderItinerary();
 }
 function renderItinerary(){
@@ -76,7 +77,7 @@ function renderChecks(){
   for(const key of checklistIds){const label=make('label','check');const c=make('input');c.type='checkbox';c.checked=trip.checked.includes(key);c.dataset.check=key;label.append(c,make('span','',tr(key==='stay'?'stayCheck':key)));c.onchange=()=>{trip.checked=c.checked?[...new Set([...trip.checked,key])]:trip.checked.filter(x=>x!==key);save(true);renderMetrics()};$('checks').append(label)}
 }
 function renderMetrics(){
-  const d=city();$('heroDestination').textContent=d.name[trip.language]+', '+d.country[trip.language];$('heroDates').textContent=formatted(trip.start)+' – '+formatted(dateAt(trip.start,trip.days-1))+' · '+trip.days+' '+tr('daysLabel')+' / '+(trip.days-1)+' '+tr('nights');
+  const d=city();$('heroDestination').textContent=d.name[trip.language]+', '+d.country[trip.language];$('heroDates').textContent=formatted(trip.start)+' – '+formatted(dateAt(trip.start,trip.days-1))+' · '+counted(trip.days,'oneDay','daysLabel')+' / '+counted(trip.days-1,'oneNight','nights');
   $('heroTotal').textContent=money(budget(trip).total);$('heroCheck').textContent=trip.checked.length+'/'+checklistIds.length;$('checkProgress').textContent=trip.checked.length+'/'+checklistIds.length;$('progressBar').value=trip.checked.length;$('tripProgress').textContent=trip.completed.length+'/'+trip.days+' '+tr('countDone')
 }
 function renderAll(){applyTranslations();renderDestinations();renderTrip();renderBudget();renderChecks();renderMetrics();updateNetwork();status(storageAvailable?'saved':'storageError')}
@@ -93,5 +94,15 @@ $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{if(f.si
 $('reset').onclick=()=>{if(confirm(tr('resetConfirm'))){trip={...newTrip(),language:trip.language,theme:trip.theme};$('query').value='';$('region').value='all';visible=10;save();renderAll()}};
 $('print').onclick=()=>window.print();
 window.addEventListener('online',updateNetwork);window.addEventListener('offline',updateNetwork);
+// Some browsers miss connectivity events while a tab is suspended or returning online.
+window.addEventListener('focus',updateNetwork);window.addEventListener('pageshow',updateNetwork);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateNetwork()});
+setInterval(()=>{if(navigator.onLine!==lastOnline)updateNetwork()},2000);
 save();renderAll();
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:') {
+  const refreshOffline=()=>{offlineState=navigator.serviceWorker.controller?'offlineReady':'offlinePreparing';updateNetwork()};
+  navigator.serviceWorker.addEventListener('controllerchange',refreshOffline);
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(refreshOffline).catch(()=>{offlineState='offlineUnavailable';updateNetwork()});
+  // Failed installs may not reject the registration promise; never report ready unless this page is controlled.
+  setTimeout(()=>{if(!navigator.serviceWorker.controller){offlineState='offlineUnavailable';updateNetwork()}},15000);
+} else {offlineState='offlineUnavailable';updateNetwork()}

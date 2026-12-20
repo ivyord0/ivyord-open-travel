@@ -1,5 +1,5 @@
 import {destinations,languages,checklistIds} from './data.mjs';
-export const VERSION='1.0.0';
+export const VERSION='1.0.1';
 export function normalize(value){return String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim()}
 export function searchDestinations(query='',region='all'){
   const q=normalize(query);

@@ -15,3 +15,16 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.04;letter-
 [hidden]{display:none!important}
 .print-note{display:none;white-space:pre-wrap;overflow-wrap:anywhere}
 @media print{.day-card textarea{display:none}.print-note{display:block;color:black}}
+/* Keep every grid and flex child shrinkable, including native date controls. */
+.offline-status{margin-top:8px;font-size:.8rem!important;line-height:1.45}
+.hero-copy,.section-head>*,.fields>label,.destination-card>div,.day-title>div,.hero-metrics>div,.booking>div{min-width:0;overflow-wrap:anywhere}
+.trip-fields{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.day-card{grid-template-columns:88px minmax(0,1fr)}
+.day-title{flex-wrap:wrap}.complete-label{white-space:normal;flex-shrink:0;max-width:100%}
+.day-body h3,.city,.country,.day-index time,.button{overflow-wrap:anywhere}
+input[type=date]{max-width:100%;min-width:0}
+.preferences{max-width:100%;flex-wrap:wrap}.pill{min-height:40px}
+@media(max-width:1000px){.trip-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.day-card{grid-template-columns:66px minmax(0,1fr)}}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr)}.destination-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.button,.pill,.preferences select{min-height:44px}.topbar nav a{padding:8px 0}.day-card{grid-template-columns:minmax(0,1fr)}.day-index{border-right:0;border-bottom:1px solid var(--line);padding:0 0 7px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.day-title>div{flex:1 1 11rem}.day-title{gap:6px}.hero-summary{min-width:0}.hero-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.destination-list{grid-template-columns:minmax(0,1fr)}.topbar-inner{gap:10px}.brand{white-space:normal}.actions .button{flex:1 1 8rem}}
