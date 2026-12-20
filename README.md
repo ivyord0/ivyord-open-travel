@@ -1,6 +1,6 @@
-# ivyord Open Travel v1.0
+# ivyord Open Travel v1.0.1
 
-A free, multilingual, privacy-first travel planning tool. Version 1.0 is a functional, dependency-free static web app. It is intentionally separate from the live ivyord.com website.
+A free, multilingual, privacy-first travel planning tool. Version 1.0.1 is a functional, dependency-free static web app. It is intentionally separate from the live ivyord.com website.
 
 ## Features
 
@@ -24,7 +24,7 @@ npm start
 
 Open http://localhost:8080/ in a browser. Do not double-click index.html; the local HTTP server is needed for ES modules and service workers. No npm dependencies need to be installed.
 
-To deploy, serve this repository as static files over HTTPS. Relative asset paths support project subdirectories. Keep the service worker and its cache version synchronized when updating the app. A new deployment is not automatically provisioned by this repository.
+To deploy, serve this repository as static files over HTTPS. Relative asset paths support project subdirectories. Keep the service worker and its cache version synchronized when updating the app. The complete app shell is cached as a versioned set; subsequent visits use that set until the updated worker activates. On first visit, wait for the offline-ready message before disconnecting. The public demo is hosted at https://ivyord0.github.io/ivyord-open-travel/.
 
 ## Data and privacy
 
@@ -41,6 +41,8 @@ Budget inputs are editable sample assumptions, not current prices or quotes. The
 - `planner.mjs`: pure search, itinerary, date, validation and budget functions.
 - `sw.js`, `manifest.webmanifest`, `icon.png`: offline PWA shell.
 - `tests/planner.test.mjs`: reproducible automated unit tests.
+- `tests/browser-check.mjs`: repeatable real-browser acceptance tests for nine viewports, three languages, light/dark themes, and offline planning.
+- `tests/sw.test.mjs`: simulated cache lifecycle and offline routing regression tests.
 - `tests/manual-checklist.md`: browser and accessibility acceptance checklist.
 
 ## Roadmap
@@ -51,6 +53,16 @@ Next milestones: expanded content and translations; accessibility testing with a
 
 MIT. See [LICENSE](LICENSE). Contributions are welcome.
 
-## Verification for this delivery
+## Verification and release testing
 
-Ten automated planner tests passed using Node.js 24. Static checks also passed for JavaScript syntax, unique HTML IDs, labels, translation keys, manifest, and cache resource presence. Browser-level rendering, service-worker operation, actual cross-browser layout and assistive-technology tests remain pending because the development environment did not contain a runnable browser binary. See the manual acceptance checklist.
+The unit suite is dependency-free (`npm test`). Automated real-browser acceptance runs in the public GitHub Actions workflow for Chromium, Firefox and WebKit. It covers nine widths (320–1440 px), Bulgarian/English/German, light/dark and offline reload/edit/import/export. Run it locally when Playwright browsers are installed:
+
+```bash
+npm install --no-save --package-lock=false playwright@1.58.2
+npx playwright install --with-deps chromium firefox webkit
+BROWSER=chromium npm run test:browser
+BROWSER=firefox npm run test:browser
+BROWSER=webkit npm run test:browser
+```
+
+Check the actual workflow outcomes before treating the browser checks as passed. Real-device Safari/iOS, screen-reader use, visual review and install UX remain manual checks; emulated viewport sizes do not substitute for physical devices. Maps, booking links and a first-ever visit without cached files require internet.
