@@ -37,7 +37,8 @@ Budget inputs are editable sample assumptions, not current prices or quotes. The
 ## Repository layout
 
 - `index.html`, `styles.css`, `app.mjs`: user interface and interaction.
-- `data.mjs`, `i18n.mjs`: curated destination data and translations.
+- `data.mjs`: curated destination data.
+- `locales/en.json`, `locales/bg.json`, `locales/de.json`: flat interface dictionaries; `i18n.mjs` loads them from the same origin. All three are precached for offline language switching.
 - `planner.mjs`: pure search, itinerary, date, validation and budget functions.
 - `sw.js`, `manifest.webmanifest`, `icon.png`: offline PWA shell.
 - `tests/planner.test.mjs`: reproducible automated unit tests.

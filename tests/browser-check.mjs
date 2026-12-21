@@ -13,7 +13,7 @@ const prefix='/ivyord-open-travel/';
 const engine=process.env.BROWSER||'chromium';
 const browsers={chromium,firefox,webkit};
 assert.ok(browsers[engine],`Unknown browser ${engine}`);
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json; charset=utf-8'};
 let requests=0,blocked=false;
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
@@ -21,7 +21,7 @@ const server=createServer(async(req,res)=>{
   if(!url.pathname.endsWith('/sw.js'))requests++;
   if(blocked){res.writeHead(503).end('Simulated unavailable server');return}
   const rel=url.pathname.slice(prefix.length)||'index.html';
-  if(!/^[a-zA-Z0-9._-]+$/.test(rel)){res.writeHead(404).end();return}
+  if(!/^[a-zA-Z0-9._-]+$/.test(rel)&&!/^locales\/(en|bg|de)\.json$/.test(rel)){res.writeHead(404).end();return}
   try {const bytes=await readFile(path.join(root,rel));res.writeHead(200,{'Content-Type':types[path.extname(rel)]||'application/octet-stream','Cache-Control':'no-store'}).end(bytes)}
   catch {res.writeHead(404).end()}
 });
