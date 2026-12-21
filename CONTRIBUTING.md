@@ -6,7 +6,7 @@ Thank you for helping make travel planning more accessible and useful. You do no
 
 ## Ways to help
 - Test the planner on a physical Android or iOS device and share results using the device-test issue template.
-- Check translations in Bulgarian, English and German; suggest corrections with the original and proposed text.
+- Check translations in Bulgarian, English and German in `locales/bg.json`, `locales/en.json`, and `locales/de.json`; suggest corrections with the original and proposed text. Keep the existing keys and use plain string values. No API key or external translation service is required.
 - Report accessibility, keyboard, layout and offline problems with reproducible steps.
 - Suggest new destinations or corrections to the curated attraction catalog. Distinguish editorial suggestions from facts that need a current, reliable source.
 
